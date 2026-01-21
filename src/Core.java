@@ -8,7 +8,7 @@ import java.util.ArrayList;
 public class Core {
 	static double acc = 0.0;
 	static long lastTime = System.nanoTime();
-	static double TPS = 15.0;
+	static double TPS =20.0;
 	static final double NS_PER_TICK = 1000000000.0 / TPS;
 	enum GameStates {
 		SELECTION, PLAYING, GAME_OVER
@@ -56,7 +56,7 @@ public class Core {
             throw new IllegalStateException("Failed to init GLFW");
             
         }
-        
+        GLFW.glfwWindowHint(GLFW.GLFW_RESIZABLE, 0);
 window  = GLFW.glfwCreateWindow(WINDOW_W, WINDOW_H, "Vita Cellula", 0,0);
         
         GLFW.glfwMakeContextCurrent(window);
@@ -246,7 +246,8 @@ window  = GLFW.glfwCreateWindow(WINDOW_W, WINDOW_H, "Vita Cellula", 0,0);
 				case 1: break;
 				case 5: explode(dx,dy,newGrid);break;
 				case 4: releaseSpores(c,dx,dy,newGrid);break;
-				default:newGrid[dx][dy] = c;cells_remaining--;break;
+				default:
+					if(Methods.chance(probability)){newGrid[dx][dy] = c;cells_remaining--;}break;
 				}
 			}
 			
@@ -268,15 +269,14 @@ window  = GLFW.glfwCreateWindow(WINDOW_W, WINDOW_H, "Vita Cellula", 0,0);
             }
         }
         grid = new_grid;
-        long t = (long )15e9;
-        int time = (int)(Math.floor((System.nanoTime()-startNano)/10e9));
-        int s = time % 60;
-        int m = time / 60;
-        String zero = (s<10)?"0":""; 
+        long t = (long)15e9;
+        int time = (int)(Math.floor((System.nanoTime()-startNano)/10e8));
+        int s = time;
+        
         if(System.nanoTime() > startNano+t) state = GameStates.GAME_OVER;
-        writeText("YOU: "+Methods.getCount(grid, user), 200, 10, 2.0f);
-        writeText("COMPUTER: "+Methods.getCount(grid, enemy),200,50,2.0f);
-        writeText("TIME: "+time+"s",700,400,2.0f);
+        writeText("\u0000YOU: "+Methods.getCount(grid, user), 200, 10, 2.0f);
+        writeText("\u0001COMPUTER: "+Methods.getCount(grid, enemy),200,50,2.0f);
+        writeText("TIME: "+s+"s",700,80,2.0f);
 	}
 	
 	public static void drawTile(int idx,int x, int y) {
@@ -405,7 +405,7 @@ window  = GLFW.glfwCreateWindow(WINDOW_W, WINDOW_H, "Vita Cellula", 0,0);
 	public static void cellSelection() {
 		writeText("CELL SELECTION", 716, 10, 2.0f);
 		writeText("CELLS:\n\n [1] \u0000 - "+cell_left+"\n [2] \u0002 - "+spores_left+"\n [3] \u0003 - "+bombs_left, 20, 160, 2.0f);
-		writeText("Press 1 to place your cells, press 2 to place a spore and press 3 to place a bomb. Press 0 to clear\n a cell.",10,60,1.0f);
+		writeText("Press 1 to place your cells, press 2 to place a spore and press 3 to place a bomb. Press 0 to clear\na cell.",10,60,1.0f);
 		handleArrowKeys();
 		//if(prev_y!=cursor_y || cursor_x != prev_x)
 		drawCursor();
@@ -502,8 +502,8 @@ window  = GLFW.glfwCreateWindow(WINDOW_W, WINDOW_H, "Vita Cellula", 0,0);
 		int t = my_count+e_count;
 		String tx = (my_count>e_count)?"YOU WIN! :)":"YOU LOSE! :(";
 		writeText(tx,(WINDOW_W-(tx.length()*80))/2, 20, 5.0f);
-		writeText("Your count: "+my_count+"/"+t, 20, 140, 2.0f);
-		writeText("Enemy's count: "+e_count+"/"+t, 20, 180, 2.0f);
+		writeText("\u0000Your count: "+my_count+"/"+t, 20, 140, 2.0f);
+		writeText("\u0001Enemy's count: "+e_count+"/"+t, 20, 180, 2.0f);
 	}	
 	
 	
